@@ -287,6 +287,13 @@ class ToolsTest(SampleCase):
         (self.uro / "learn/grammar.md").write_text("`Je vider vidado bedvin`\n", encoding="utf-8")
         self.assertTrue(quietly(kit.run, self.folders, only_check=True)[0])
 
+    def test_adverbs_come_from_their_adjective(self):
+        tables = {word: ("x", "basic/adjectives.md") for word in ("clear", "possible", "happy", "true", "full", "basic")}
+        for adverb, adjective in {"clearly": "clear", "possibly": "possible", "happily": "happy", "truly": "true",
+                                  "fully": "full", "basically": "basic", "family": None, "only": None}.items():
+            with self.subTest(adverb):
+                self.assertEqual(coverage.adverb_base(adverb, tables), adjective)
+
     def test_coverage_counts_a_skipped_word_once(self):
         home = self.uro / "basic/home.md"
         home.write_bytes(home.read_bytes().replace(b"| house |", b"| yard |"))

@@ -31,6 +31,10 @@ GRAMMAR = {
     "herself": "se (§4)",
     "itself": "se (§4)",
     "themselves": "se (§4)",
+    "ourselves": "se (§4)",
+    "self": "se (§4)",
+    "shall": "wil (§7)",
+    "neither": "not … not (§8)",
     "n't": "not (§8)",
     "so": "so (§6)",
     "better": "plus bon (§6)",
@@ -48,7 +52,8 @@ def adverb_base(word, tables):
     """Return the adjective of an -ly adverb if it is in an adjectives table."""
     if not word.endswith("ly"):
         return None
-    for base in (word[:-2], word[:-1] + "e", word[:-3] + "y"):
+    # clearly, possibly, happily, truly, fully, basically
+    for base in (word[:-2], word[:-1] + "e", word[:-3] + "y", word[:-2] + "e", word[:-1], word[:-4]):
         if base in tables and "adjectives" in tables[base][1]:
             return base
     return None
