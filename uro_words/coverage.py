@@ -64,13 +64,13 @@ def run(folders, word_list=DEFAULT_LIST, show_missing=False):
     """Print how much of the word list is covered. Missing words are not a failure."""
     wanted = read_list(word_list)
     tables = table_words(folders)
-    in_tables = [w for w in wanted if w.lower() in tables]
-    by_grammar = [w for w in wanted if w.lower() not in tables
-                  and (w.lower() in GRAMMAR or adverb_base(w.lower(), tables))]
     skipped = [w for w in wanted if w.lower() in SKIPPED]
+    included = [w for w in wanted if w.lower() not in SKIPPED]
+    in_tables = [w for w in included if w.lower() in tables]
+    by_grammar = [w for w in included if w.lower() not in tables
+                  and (w.lower() in GRAMMAR or adverb_base(w.lower(), tables))]
     covered = len(in_tables) + len(by_grammar)
-    missing = [w for w in wanted if w.lower() not in tables and w not in by_grammar
-               and w.lower() not in SKIPPED]
+    missing = [w for w in included if w.lower() not in tables and w not in by_grammar]
 
     print(f"Covered: {covered} / {len(wanted)} ({100 * covered / len(wanted):.1f}%)")
     print(f"  in vocabulary tables: {len(in_tables)}")

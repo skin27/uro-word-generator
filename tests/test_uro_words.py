@@ -5,7 +5,7 @@ import json
 import threading
 
 from tests.sample import SampleCase, entry
-from uro_words import apply, config, kit, lint, proposals, review
+from uro_words import apply, config, coverage, kit, lint, proposals, review
 from uro_words.__main__ import main
 
 
@@ -210,6 +210,16 @@ class ToolsTest(SampleCase):
         ok, output = quietly(lint.run, self.folders)
         self.assertFalse(ok)
         self.assertIn("domy (house): `q`, `x` or `y`", output)
+
+    def test_coverage_counts_a_skipped_word_once(self):
+        home = self.uro / "basic/home.md"
+        home.write_bytes(home.read_bytes().replace(b"| house |", b"| yard |"))
+        words = self.root / "words.txt"
+        words.write_text("# list\nyard\nbed\nthe\nlamp\n", encoding="utf-8")
+        _, output = quietly(coverage.run, self.folders, words, show_missing=True)
+        for line in ("Covered: 2 / 4 (50.0%)", "in vocabulary tables: 1", "by grammar rules:     1",
+                     "Skipped on purpose: 1", "Missing: 1\n\nlamp\n"):
+            self.assertIn(line, output)
 
     def test_kit_finds_an_unknown_word(self):
         self.assertTrue(quietly(kit.run, self.folders, only_check=True)[0])
