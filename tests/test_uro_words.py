@@ -4,7 +4,7 @@ import io
 import json
 import threading
 
-from tests.sample import SampleCase, entry
+from tests.sample import SampleCase, change, entry
 from uro_words import apply, config, coverage, kit, lint, proposals, review
 from uro_words.__main__ import main
 
@@ -98,6 +98,25 @@ class CheckTest(SampleCase):
         self.assertIn("three forms must be different", self.problems(entry(a1="lampa")))
         for file in ("basic/none.md", "pronoun/personal_pronoun.md", "../secret.md", "grammar/grammar.md"):
             self.assertIn("is not a vocabulary file", self.problems(entry(file=file)))
+
+    def test_compound_with_a_double_letter(self):
+        self.assertIn("0 problems", self.problems(entry(m="beddom")))
+        self.assertIn("has double letter", self.problems(entry(m="vinnom")))
+
+    def test_change(self):
+        self.assertIn("0 problems", self.problems(change("bed", "bed", "bedo", "krevat")))
+        self.assertIn("0 problems", self.problems(change("bed", "bed", "beda", "bet")))
+        self.assertIn('bed: `dom` already means "house"', self.problems(change("bed", "bed", "dom", "krevat")))
+        self.assertIn("bed: the row has `bed`, not `lit`", self.problems(change("bed", "lit", "krevat", "beto")))
+        self.assertIn("sofa: has no row in basic/home.md", self.problems(change("sofa", "sofa", "divan", "kanape")))
+
+    def test_change_offers_the_current_form(self):
+        word = change("bed", "bed", "krevat", "beto") | {"a2": "lit"}
+        with self.assertRaisesRegex(proposals.RoundError, "one of the three forms must be the current form `bed`"):
+            self.problems(word)
+
+    def test_change_that_sounds_like_the_current_form(self):
+        self.assertIn("0 problems", self.problems(change("wine", "vin", "win", "vino")))
 
     def test_malformed_files(self):
         no_dutch, pipe, two_reasons = entry(), entry(en="a | b"), entry()
@@ -202,6 +221,53 @@ class ApplyTest(SampleCase):
             apply.run(self.folders, "0.6")
 
 
+class ChangeTest(SampleCase):
+    def setUp(self):
+        super().setUp()
+        verbs = self.uro / "verbs/verbs.md"
+        row = verbs.read_text(encoding="utf-8").splitlines()[-1]
+        rows = [row.replace("| see | vider |", new)
+                for new in ("| bedroom   | bed dom   |", "| rest | bed |", "| wed | bedo |")]
+        verbs.write_text(verbs.read_text(encoding="utf-8") + "\n".join(rows) + "\n", encoding="utf-8")
+        (self.uro / "texts/wine.md").write_text("# Wine\n\n## Uro\n\nDu beds.\n\n## English\n\nTwo beds.\n", encoding="utf-8")
+
+    def apply(self, *words, forms):
+        self.write_batch(1, *words)
+        choose(self.folders, 1, words, *forms)
+        return quietly(apply.run, self.folders, "0.6")
+
+    def test_change_reaches_shared_forms_and_compounds(self):
+        words = [change("bed", "bed", "krevat", "beto"), entry()]
+        _, output = self.apply(*words, forms=["krevat", "lampa"])
+        verbs = (self.uro / "verbs/verbs.md").read_text(encoding="utf-8")
+        self.assertIn("| bedroom   | krevat dom |", verbs)
+        self.assertIn("| rest | krevat |", verbs)
+        self.assertIn("| wed | bedo |", verbs)
+        self.assertRegex(self.folders.read("basic/home.md"), r"\| lamp +\| lampa +\|")
+        self.assertIn("1 words added", output)
+        self.assertIn("1 words changed", output)
+        self.assertIn("`bed` is still in texts/wine.md", output)
+        log = self.folders.read("plans/review_0.6.md")
+        self.assertIn("| 1 | bed | krevat | changed (was bed) |\n| 1 | lamp | lampa | kept |\n", log)
+        self.assertEqual(len(proposals.load_round(self.folders, "0.6")), 1)
+
+    def test_keeping_the_current_form(self):
+        before = self.snapshot()
+        _, output = self.apply(change("bed", "bed", "krevat", "beto"), forms=["bed"])
+        self.assertIn("0 words changed", output)
+        self.assertNotIn("still in", output)
+        self.assertEqual(self.snapshot()["basic/home.md"], before["basic/home.md"])
+        self.assertIn("| 1 | bed | bed | kept |\n", self.folders.read("plans/review_0.6.md"))
+
+    def test_problem_writes_nothing(self):
+        words = [change("bed", "bed", "krevat", "beto")]
+        self.write_batch(1, *words)
+        choose(self.folders, 1, words, "dom")
+        before = self.snapshot()
+        self.assertFalse(quietly(apply.run, self.folders, "0.6")[0])
+        self.assertEqual(self.snapshot(), before)
+
+
 class ToolsTest(SampleCase):
     def test_lint_finds_a_broken_form(self):
         self.assertTrue(quietly(lint.run, self.folders)[0])
@@ -210,6 +276,16 @@ class ToolsTest(SampleCase):
         ok, output = quietly(lint.run, self.folders)
         self.assertFalse(ok)
         self.assertIn("domy (house): `q`, `x` or `y`", output)
+
+    def test_lint_spelling_rules(self):
+        for form, broken in {"etazh": ["`zh`"], "kwalita": ["`kw`"], "kwestia": [], "walkweg": [],
+                             "beddom": [], "bedda": ["double letter"], "realli": [], "ralli": ["double letter"]}.items():
+            with self.subTest(form):
+                self.assertEqual(lint.check_form(form, {"bed", "dom", "walk", "weg", "real"}), broken)
+
+    def test_kit_knows_participles_and_short_compounds(self):
+        (self.uro / "learn/grammar.md").write_text("`Je vider vidado bedvin`\n", encoding="utf-8")
+        self.assertTrue(quietly(kit.run, self.folders, only_check=True)[0])
 
     def test_coverage_counts_a_skipped_word_once(self):
         home = self.uro / "basic/home.md"
@@ -279,6 +355,14 @@ class ReviewTest(SampleCase):
         self.assertFalse(saved["applied"])
         status, data = self.ask("POST", "/api/check", {"form": "dom"})
         self.assertEqual(json.loads(data)["problems"], ['already means "house" (basic/home.md)'])
+        status, data = self.ask("POST", "/api/check", {"form": "dom", "old": "dom"})
+        self.assertEqual(json.loads(data)["problems"], [])
+
+    def test_change_shows_the_current_form(self):
+        self.write_batch(2, change("bed", "bed", "krevat", "beto"))
+        _, data = self.ask("GET", "/api/round")
+        word = json.loads(data)["batches"]["2"][0]
+        self.assertEqual((word["old"], word["g"]), ("bed", "x / x / x / x"))
 
     def test_refused_requests(self):
         good = {"words": [{"en": "tea", "chosen": "te"}]}

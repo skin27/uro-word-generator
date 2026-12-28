@@ -2,7 +2,8 @@
 
 Only the mechanical rules of grammar/pronunciation.md are checked:
 - `c` only in `ch`, no `q`, `x` or `y`, only the letters a to z.
-- No `th`, `wh`, `ph` or `ck`.
+- No `th`, `wh`, `ph` or `ck`, and no `zh`, because /ʒ/ is `z`.
+- No `kw`, because *qu* is `ku`, unless two word parts meet. `kwestia` is the exception.
 - No `-tion` or `-sion`, because the ending is `-zion`.
 - No `-le` at the end of a word, because the ending is `-el`.
 - No double letter, unless two word parts meet or the grammar names an exception (ALLOWED_DOUBLE).
@@ -13,8 +14,8 @@ import re
 
 from .vocabulary import table_forms
 
-# Two word parts meet: real + li, okt + ten. `zoo` has two syllables. `pizza` keeps its worldwide spelling.
-ALLOWED_DOUBLE = {"realli", "spezialli", "oktten", "oktti", "pizza", "setten", "setti", "zoo"}
+# Two word parts meet: okt + ten, okt + ti. `zoo` has two syllables. `pizza` keeps its worldwide spelling.
+ALLOWED_DOUBLE = {"oktten", "oktti", "pizza", "setten", "setti", "zoo"}
 
 # The word class tells these apart (pronunciation.md, beginning).
 SOUND_ALIKE = {frozenset(("win", "vin"))}
@@ -24,15 +25,23 @@ PATTERNS = [
     (r"[qxy]", "`q`, `x` or `y`"),
     (r"[^a-z]", "a letter outside a to z"),
     (r"th|wh|ph|ck", "`th`, `wh`, `ph` or `ck`"),
+    (r"zh", "`zh`"),
     (r"[ts]ion", "`-tion` or `-sion`"),
     (r"[^aeiou]le$", "`-le` at the end"),
 ]
 
 
-def check_form(form):
-    """Return the rules that a single form breaks."""
+def check_form(form, words=()):
+    """Return the rules that a single form breaks. `words` are the forms that a compound can consist of."""
+    def inside_a_part(pattern):
+        """Tell whether two letters are together inside a word part, and not where two parts meet."""
+        joints = [match.start() + 1 for match in re.finditer(pattern, form)]
+        return any(form[:i] not in words or not (form[i:] in words or form[i:] == "li") for i in joints)
+
     broken = [message for pattern, message in PATTERNS if re.search(pattern, form)]
-    if re.search(r"(.)\1", form) and form not in ALLOWED_DOUBLE:
+    if form != "kwestia" and inside_a_part("kw"):
+        broken.append("`kw`")
+    if form not in ALLOWED_DOUBLE and inside_a_part(r"(.)\1"):
         broken.append("double letter")
     return broken
 
@@ -52,7 +61,7 @@ def run(folders):
     forms = table_forms(folders)
     problems = 0
     for form in sorted(forms):
-        for message in check_form(form):
+        for message in check_form(form, forms):
             english, path = sorted(forms[form])[0]
             print(f"{path}: {form} ({english}): {message}")
             problems += 1

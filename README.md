@@ -47,6 +47,8 @@ Each set of new words is a *round* with a name, such as `0.6`. Run all commands 
 
 Look at the changes with `git diff` in the Uro folder before you commit them.
 
+A round can also change words that are in the tables already, for example after a spelling rule changed. The review page then marks the current form with *now*, so you can keep it. `apply` changes the form everywhere in the tables, also in compounds, and names the texts that still use the old one.
+
 ## Folders
 
 | | Default | Option |

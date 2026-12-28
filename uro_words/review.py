@@ -2,7 +2,7 @@
 
 The page (web/review.html) uses three addresses:
 - GET /api/round: the batches and the saved choices.
-- POST /api/check {"form"}: why a typed form can't be used.
+- POST /api/check {"form", "old"}: why a typed form can't be used; `old` is the current form of an existing word.
 - PUT /api/choices/<n> {"words": [{"en", "m", "chosen"}]}: save one batch.
 """
 
@@ -38,7 +38,7 @@ def round_data(folders, name):
     batches = load_round(folders, name)
     return {
         "round": name,
-        "batches": {b.n: [{key: w[key] for key in ("en", "m", "a1", "a2", "why")} | families(w["langs"])
+        "batches": {b.n: [{key: w.get(key) for key in ("en", "m", "a1", "a2", "why", "old")} | families(w["langs"])
                           for w in b.words] for b in batches},
         "choices": {b.n: b.choices for b in batches if b.choices},
     }
@@ -80,7 +80,7 @@ def make_server(folders, name, port):
 
         def do_POST(self):
             if self.path == "/api/check":
-                self.handle_api(lambda: {"problems": taken.form_problems(str(self.body().get("form", "")))})
+                self.handle_api(self.check)
             else:
                 self.answer_json(404, {"error": "not found"})
 
@@ -90,6 +90,10 @@ def make_server(folders, name, port):
                 self.handle_api(lambda: save_choices(folders, name, int(match[1]), self.body().get("words")))
             else:
                 self.answer_json(404, {"error": "not found"})
+
+        def check(self):
+            body = self.body()
+            return {"problems": taken.form_problems(str(body.get("form", "")), body.get("old"))}
 
         def handle_api(self, action):
             # Another website in the same browser must not reach this server: its requests carry
