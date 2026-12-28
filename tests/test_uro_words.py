@@ -287,6 +287,10 @@ class ToolsTest(SampleCase):
         (self.uro / "learn/grammar.md").write_text("`Je vider vidado bedvin`\n", encoding="utf-8")
         self.assertTrue(quietly(kit.run, self.folders, only_check=True)[0])
 
+    def test_only_the_coin_keeps_a_c(self):
+        self.assertEqual(lint.check_form("cent"), [])
+        self.assertTrue(lint.check_form("center"))
+
     def test_adverbs_come_from_their_adjective(self):
         tables = {word: ("x", "basic/adjectives.md") for word in ("clear", "possible", "happy", "true", "full", "basic")}
         for adverb, adjective in {"clearly": "clear", "possibly": "possible", "happily": "happy", "truly": "true",

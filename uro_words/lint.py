@@ -1,7 +1,7 @@
 """Check the Uro (M) forms in the vocabulary tables against the spelling rules.
 
 Only the mechanical rules of grammar/pronunciation.md are checked:
-- `c` only in `ch`, no `q`, `x` or `y`, only the letters a to z.
+- `c` only in `ch` (`cent` is the exception), no `q`, `x` or `y`, only the letters a to z.
 - No `th`, `wh`, `ph` or `ck`, and no `zh`, because /ʒ/ is `z`.
 - No `kw`, because *qu* is `ku`, unless two word parts meet. `kwestia` is the exception.
 - No `-tion` or `-sion`, because the ending is `-zion`.
@@ -38,6 +38,8 @@ def check_form(form, words=()):
         joints = [match.start() + 1 for match in re.finditer(pattern, form)]
         return any(form[:i] not in words or not (form[i:] in words or form[i:] == "li") for i in joints)
 
+    if form == "cent":  # the coin keeps its worldwide spelling, because `zent` is hundred
+        return []
     broken = [message for pattern, message in PATTERNS if re.search(pattern, form)]
     if form != "kwestia" and inside_a_part("kw"):
         broken.append("`kw`")
