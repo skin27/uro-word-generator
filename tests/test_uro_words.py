@@ -79,6 +79,7 @@ class CheckTest(SampleCase):
 
     def test_compound_of_known_words(self):
         self.assertIn("0 problems", self.problems(entry(m="dom vin")))
+        self.assertIn("0 problems", self.problems(entry(m="dom vins")))
 
     def test_win_and_vin_are_the_documented_exception(self):
         self.assertIn("0 problems", self.problems(entry(m="win")))
