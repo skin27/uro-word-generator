@@ -5,7 +5,7 @@ Only the mechanical rules of grammar/pronunciation.md are checked:
 - No `th`, `wh`, `ph` or `ck`.
 - No `-tion` or `-sion`, because the ending is `-zion`.
 - No `-le` at the end of a word, because the ending is `-el`.
-- No double letter, unless two word parts meet (ALLOWED_DOUBLE).
+- No double letter, unless two word parts meet or the grammar names an exception (ALLOWED_DOUBLE).
 - No two words that differ only by a double letter or by `w` / `v` (SOUND_ALIKE).
 """
 
@@ -13,8 +13,8 @@ import re
 
 from .vocabulary import table_forms
 
-# Two word parts meet: real + li, okt + ten. `zoo` has two syllables.
-ALLOWED_DOUBLE = {"realli", "spezialli", "oktten", "oktti", "setten", "setti", "zoo"}
+# Two word parts meet: real + li, okt + ten. `zoo` has two syllables. `pizza` keeps its worldwide spelling.
+ALLOWED_DOUBLE = {"realli", "spezialli", "oktten", "oktti", "pizza", "setten", "setti", "zoo"}
 
 # The word class tells these apart (pronunciation.md, beginning).
 SOUND_ALIKE = {frozenset(("win", "vin"))}
