@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uro Word Review</title>
+<style>
+/* Layout: one working sheet — header with progress, a wide review table, a sticky save bar. */
+:root{
+  --bg:#f5f6f8; --surface:#ffffff; --ink:#17202b; --muted:#5b6676; --line:#dde2e8;
+  --accent:#1f4fa3; --accent-ink:#ffffff; --accent-soft:#e4ecfa; --gold:#9a6b00; --gold-soft:#fbf1d6;
+  --ok:#1d7349; --ok-soft:#e0f2e8; --danger:#b42318;
+  --f-display:Georgia,serif; --f-body:system-ui,sans-serif; --f-mono:ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f141b; --surface:#161d26; --ink:#e6ebf1; --muted:#9aa6b5; --line:#2a3441;
+  --accent:#7ea8ff; --accent-ink:#0b1220; --accent-soft:#1c2c4b; --gold:#e3b84f; --gold-soft:#3a2f12;
+  --ok:#62d29d; --ok-soft:#143524; --danger:#ff8a80; color-scheme:dark}}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body);margin:0}
+.wrap{padding-block:24px 96px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));max-width:1500px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+h1{font:600 26px/1.15 var(--f-display);margin:0;text-wrap:balance}
+.sub{color:var(--muted);font-size:13px;margin-top:4px}
+.nav{display:flex;align-items:center;gap:8px}
+.nav button{font:500 13px var(--f-body);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
+.nav button:disabled{opacity:.45;cursor:default}
+.nav .label{font:500 14px var(--f-body);min-width:120px;text-align:center;font-variant-numeric:tabular-nums}
+.progress{display:flex;gap:3px;flex-wrap:wrap}
+.progress i{width:9px;height:9px;border-radius:2px;background:var(--line)}
+.progress i.saved{background:var(--accent)}
+.progress i.applied{background:var(--ok)}
+.progress i.here{outline:2px solid var(--gold);outline-offset:1px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--line)}
+.legend .l-s::before{background:var(--accent)} .legend .l-a::before{background:var(--ok)}
+.status{font-size:12px;font-weight:500;padding:3px 10px;border-radius:99px;background:var(--line);color:var(--muted)}
+.status.saved{background:var(--accent-soft);color:var(--accent)}
+.status.applied{background:var(--ok-soft);color:var(--ok)}
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:1180px}
+th{font:500 11px var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.en{font:500 17px/1.3 var(--f-display);width:130px}
+td.en small{display:block;font:400 11px var(--f-mono);color:var(--muted);margin-top:4px}
+td.fam{font-size:12.5px;color:var(--muted);width:150px}
+td.why{font-size:12.5px;color:var(--muted);width:280px}
+td.why b{font:500 12.5px var(--f-mono);color:var(--ink)}
+td.why div+div{margin-top:3px}
+.opt{display:flex;align-items:center;gap:6px;width:100%;min-width:104px;font:500 14px var(--f-mono);color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:7px;padding:7px 10px;cursor:pointer;text-align:left}
+.opt:hover:enabled{border-color:var(--accent)}
+.opt:disabled{cursor:default}
+.opt:focus-visible,.own input:focus-visible,.save:focus-visible,.nav button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.opt .tick{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line);flex:none;display:grid;place-items:center}
+.opt[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.opt[aria-pressed="true"] .tick{background:var(--accent);border-color:var(--accent)}
+.opt[aria-pressed="true"] .tick::after{content:"";width:6px;height:3px;border:solid var(--accent-ink);border-width:0 0 2px 2px;transform:rotate(-45deg) translate(1px,-1px)}
+.opt .m{margin-left:auto;font:600 10px var(--f-body);color:var(--gold);background:var(--gold-soft);border-radius:4px;padding:1px 5px}
+.own{display:flex;flex-direction:column;gap:4px;min-width:120px}
+.own input{font:500 14px var(--f-mono);color:var(--ink);background:var(--bg);border:1.5px dashed var(--line);border-radius:7px;padding:7px 10px;width:100%}
+.own .warn{font-size:12px;color:var(--danger)}
+.own input.on{border-style:solid;border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+tr.changed td.en::after{content:"changed";display:block;font:600 10px var(--f-body);letter-spacing:.05em;text-transform:uppercase;color:var(--gold);margin-top:6px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding-block:12px calc(12px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));z-index:5}
+.bar-in{max-width:1500px;margin:0 auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.count{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.msg{font-size:14px;font-weight:500;flex:1;min-width:180px}
+.msg.ok{color:var(--ok)} .msg.err{color:var(--danger)}
+.save{font:600 15px var(--f-body);background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:11px 22px;cursor:pointer;margin-left:auto}
+.save:disabled{opacity:.6;cursor:default}
+.empty{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:28px;max-width:640px}
+.empty h2{font:600 20px var(--f-display);margin:0 0 6px}
+.empty p{margin:0;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){.opt,.own input{transition:background .12s,border-color .12s}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Uro word review</h1>
+      <div class="sub"><span id="round"></span> · pick the canonical form for each word, then save</div>
+    </div>
+    <div class="nav">
+      <button type="button" id="prev" aria-label="Previous batch">← Prev</button>
+      <span class="label" id="blabel">Loading…</span>
+      <button type="button" id="next" aria-label="Next batch">Next →</button>
+      <span class="status" id="bstatus">—</span>
+    </div>
+  </header>
+  <div>
+    <div class="progress" id="progress" aria-label="Review progress"></div>
+    <div class="legend" style="margin-top:8px"><span class="l-s">saved here</span><span class="l-a">in the tables</span><span>to do</span></div>
+  </div>
+  <div id="main">
+    <div class="empty"><h2>Loading the batches</h2><p>The words appear here in a moment.</p></div>
+  </div>
+</div>
+
+<div class="bar">
+  <div class="bar-in">
+    <span class="count" id="count">0 changes</span>
+    <span class="msg" id="msg" role="status" aria-live="polite"></span>
+    <button type="button" class="save" id="save">Save and next</button>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let batches={}, choices={}, cur=null, sel=[], own=[];
+
+// Call the local server; throws an Error with a message for the user.
+async function api(method,path,body){
+  let r;
+  try{r=await fetch(path,{method,headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined})}
+  catch(e){throw new Error("The review program isn't running. Start it again with: python -m uro_words review")}
+  const data=await r.json();
+  if(!r.ok)throw new Error(data.error);
+  return data;
+}
+function nums(){return Object.keys(batches).map(Number).sort((a,b)=>a-b)}
+function firstOpen(){const ns=nums();return ns.find(n=>!choices[n])??ns[ns.length-1]??null}
+
+function loadSel(n){
+  const ws=batches[n]||[], c=choices[n];
+  sel=ws.map((w,i)=>{
+    const ch=c&&c.words&&c.words[i]?c.words[i].chosen:null;
+    if(ch==null) return 0;
+    const k=[w.m,w.a1,w.a2].indexOf(ch); return k>=0?k:3;
+  });
+  own=ws.map((w,i)=>sel[i]===3?c.words[i].chosen:"");
+}
+function locked(){return !!(choices[cur]&&choices[cur].applied)}
+function chosen(i){const w=batches[cur][i];return sel[i]===3?own[i].trim():[w.m,w.a1,w.a2][sel[i]]}
+
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+
+function renderProgress(){
+  const p=$("progress");p.innerHTML="";
+  for(const n of nums()){
+    const i=el("i");const c=choices[n];
+    if(c&&c.applied)i.className="applied";else if(c)i.className="saved";
+    if(n===cur)i.classList.add("here");
+    i.title="Batch "+n;p.appendChild(i);
+  }
+}
+
+function renderHeader(){
+  const ns=nums();
+  $("blabel").textContent=cur?("Batch "+cur+" of "+Math.max(...nums())):"No batch";
+  $("prev").disabled=!cur||ns.indexOf(cur)<=0;
+  $("next").disabled=!cur||ns.indexOf(cur)>=ns.length-1;
+  const c=choices[cur], s=$("bstatus");
+  s.className="status"+(c?(c.applied?" applied":" saved"):"");
+  $("save").disabled=!cur||locked();
+  s.textContent=c?(c.applied?"In the tables":"Saved"):"Not saved";
+}
+
+function renderTable(){
+  const main=$("main");main.innerHTML="";
+  const ws=batches[cur];
+  const sheet=el("div","sheet"), t=el("table"), th=el("thead"), hr=el("tr");
+  ["English","Uro (M)","Alternative 1","Alternative 2","Your own","Germanic","Slavic","Romance","Reasons"].forEach(h=>hr.appendChild(el("th",null,h)));
+  th.appendChild(hr);t.appendChild(th);
+  const tb=el("tbody");
+  ws.forEach((w,i)=>{
+    const tr=el("tr");tr.id="row"+i;
+    const en=el("td","en",w.en);en.appendChild(el("small",null,w.m));tr.appendChild(en);
+    [w.m,w.a1,w.a2].forEach((o,k)=>{
+      const td=el("td"), b=el("button","opt");b.type="button";b.disabled=locked();
+      b.appendChild(el("span","tick"));b.appendChild(el("span",null,o));
+      if(k===0)b.appendChild(el("span","m","M"));
+      b.setAttribute("aria-pressed",sel[i]===k?"true":"false");
+      b.setAttribute("aria-label",w.en+": "+o+(k===0?" (proposed)":""));
+      b.onclick=()=>{sel[i]=k;refreshRow(i)};
+      td.appendChild(b);tr.appendChild(td);
+    });
+    const td=el("td"), box=el("div","own"), inp=el("input");
+    inp.type="text";inp.id="own"+cur+"-"+i;inp.placeholder="type a word";inp.value=own[i];inp.disabled=locked();
+    inp.setAttribute("aria-label",w.en+": your own word");
+    inp.onfocus=()=>{if(own[i].trim()){sel[i]=3;refreshRow(i)}};
+    inp.oninput=()=>{own[i]=inp.value;sel[i]=inp.value.trim()?3:(sel[i]===3?0:sel[i]);refreshRow(i);setMsg("");clearTimeout(inp.timer);inp.timer=setTimeout(()=>checkOwn(i),250)};
+    box.appendChild(inp);const warn=el("div","warn");warn.id="warn"+i;warn.setAttribute("role","status");box.appendChild(warn);td.appendChild(box);tr.appendChild(td);
+    tr.appendChild(el("td","fam",w.g));tr.appendChild(el("td","fam",w.s));tr.appendChild(el("td","fam",w.r));
+    const why=el("td","why");
+    [w.m,w.a1,w.a2].forEach((o,k)=>{const d=el("div");d.appendChild(el("b",null,o));d.appendChild(document.createTextNode(": "+(w.why[k]||"")));why.appendChild(d)});
+    tr.appendChild(why);
+    tb.appendChild(tr);
+  });
+  t.appendChild(tb);sheet.appendChild(t);main.appendChild(sheet);
+  ws.forEach((w,i)=>{refreshRow(i);if(!locked())checkOwn(i)});
+}
+
+// Show why a typed word can't be used. It can still be saved; `apply` has the last word.
+async function checkOwn(i){
+  const n=cur, form=own[i].trim(), show=t=>{if(n===cur&&form===own[i].trim())$("warn"+i).textContent=t};
+  if(!form){show("");return}
+  try{const r=await api("POST","/api/check",{form});show(r.problems.join("; "))}catch(e){show(e.message)}
+}
+
+function refreshRow(i){
+  const tr=$("row"+i);if(!tr)return;
+  tr.querySelectorAll(".opt").forEach((b,k)=>b.setAttribute("aria-pressed",sel[i]===k?"true":"false"));
+  const inp=tr.querySelector(".own input");inp.classList.toggle("on",sel[i]===3);
+  tr.classList.toggle("changed",chosen(i)!==batches[cur][i].m&&!(sel[i]===3&&!own[i].trim()));
+  updateCount();
+}
+function updateCount(){
+  if(!cur){$("count").textContent="";return}
+  const n=batches[cur].filter((w,i)=>chosen(i)&&chosen(i)!==w.m).length;
+  $("count").textContent=n+(n===1?" change":" changes")+" in batch "+cur;
+}
+function setMsg(t,kind){const m=$("msg");m.textContent=t;m.className="msg"+(kind?" "+kind:"")}
+
+function show(n){cur=n;loadSel(n);renderHeader();renderProgress();renderTable();updateCount();window.scrollTo({top:0})}
+
+$("prev").onclick=()=>{const ns=nums(),k=ns.indexOf(cur);if(k>0){setMsg("");show(ns[k-1])}};
+$("next").onclick=()=>{const ns=nums(),k=ns.indexOf(cur);if(k<ns.length-1){setMsg("");show(ns[k+1])}};
+
+$("save").onclick=async()=>{
+  if(!cur||locked())return;
+  const ws=batches[cur];
+  const bad=ws.findIndex((w,i)=>sel[i]===3&&!own[i].trim());
+  if(bad>=0){setMsg("Type a word for "+ws[bad].en+" first.","err");return}
+  const btn=$("save");btn.disabled=true;btn.textContent="Saving…";
+  const n=cur;
+  const words=ws.map((w,i)=>({en:w.en,m:w.m,chosen:chosen(i)}));
+  try{
+    const saved=await api("PUT","/api/choices/"+n,{words});
+    choices[n]=saved;
+    const changed=saved.words.filter(x=>x.chosen!==x.m).length;
+    const ns=nums(),k=ns.indexOf(n),nxt=ns.slice(k+1).find(x=>!choices[x])??ns[k+1];
+    if(nxt){show(nxt);setMsg("Batch "+n+" saved ("+changed+(changed===1?" change":" changes")+"). This is batch "+nxt+".","ok")}
+    else{renderHeader();renderProgress();setMsg("Batch "+n+" saved. That was the last one. Run apply to put the words in the tables.","ok")}
+  }catch(e){setMsg("Couldn't save batch "+n+". "+e.message,"err")}
+  btn.disabled=locked();btn.textContent="Save and next";
+};
+
+(async()=>{
+  try{
+    const data=await api("GET","/api/round");
+    batches=data.batches;choices=data.choices;
+    $("round").textContent="Uro "+data.round;
+    show(firstOpen());
+  }catch(e){
+    const box=el("div","empty");box.appendChild(el("h2",null,"The batches can't be shown"));box.appendChild(el("p",null,e.message));
+    $("main").replaceChildren(box);$("blabel").textContent="—";$("save").disabled=true;
+  }
+})();
+</script>
+</body>
+</html>
