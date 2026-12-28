@@ -288,6 +288,12 @@ class ToolsTest(SampleCase):
         (self.uro / "learn/grammar.md").write_text("`Je vider vidado bedvin`\n", encoding="utf-8")
         self.assertTrue(quietly(kit.run, self.folders, only_check=True)[0])
 
+    def test_kit_rejects_a_participle_that_keeps_the_verb_ending(self):
+        (self.uro / "learn/grammar.md").write_text("`Je vider viderado`\n", encoding="utf-8")
+        ok, output = quietly(kit.run, self.folders, only_check=True)
+        self.assertFalse(ok)
+        self.assertIn("viderado", output)
+
     def test_only_the_coin_keeps_a_c(self):
         self.assertEqual(lint.check_form("cent"), [])
         self.assertTrue(lint.check_form("center"))
