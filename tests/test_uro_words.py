@@ -79,6 +79,7 @@ class CheckTest(SampleCase):
 
     def test_compound_of_known_words(self):
         self.assertIn("0 problems", self.problems(entry(m="dom vin")))
+        self.assertIn("0 problems", self.problems(entry(m="dom vins")))
 
     def test_win_and_vin_are_the_documented_exception(self):
         self.assertIn("0 problems", self.problems(entry(m="win")))
@@ -286,6 +287,23 @@ class ToolsTest(SampleCase):
     def test_kit_knows_participles_and_short_compounds(self):
         (self.uro / "learn/grammar.md").write_text("`Je vider vidado bedvin`\n", encoding="utf-8")
         self.assertTrue(quietly(kit.run, self.folders, only_check=True)[0])
+
+    def test_kit_rejects_a_participle_that_keeps_the_verb_ending(self):
+        (self.uro / "learn/grammar.md").write_text("`Je vider viderado`\n", encoding="utf-8")
+        ok, output = quietly(kit.run, self.folders, only_check=True)
+        self.assertFalse(ok)
+        self.assertIn("viderado", output)
+
+    def test_only_the_coin_keeps_a_c(self):
+        self.assertEqual(lint.check_form("cent"), [])
+        self.assertTrue(lint.check_form("center"))
+
+    def test_adverbs_come_from_their_adjective(self):
+        tables = {word: ("x", "basic/adjectives.md") for word in ("clear", "possible", "happy", "true", "full", "basic")}
+        for adverb, adjective in {"clearly": "clear", "possibly": "possible", "happily": "happy", "truly": "true",
+                                  "fully": "full", "basically": "basic", "family": None, "only": None}.items():
+            with self.subTest(adverb):
+                self.assertEqual(coverage.adverb_base(adverb, tables), adjective)
 
     def test_coverage_counts_a_skipped_word_once(self):
         home = self.uro / "basic/home.md"

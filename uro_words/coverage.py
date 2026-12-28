@@ -31,7 +31,40 @@ GRAMMAR = {
     "herself": "se (§4)",
     "itself": "se (§4)",
     "themselves": "se (§4)",
+    "ourselves": "se (§4)",
+    "self": "se (§4)",
+    "shall": "wil (§7)",
+    "neither": "not … not (§8)",
     "n't": "not (§8)",
+    "unclear": "non-klar (word_formation.md §2)",
+    "user": "uzor (word_formation.md §1)",
+    "due": "debitado (word_formation.md §1)",
+    "laughter": "rir (word_formation.md §3)",
+    "payment": "pag (word_formation.md §3)",
+    "improvement": "improv (word_formation.md §3)",
+    "failure": "fail (word_formation.md §3)",
+    "provision": "provid (word_formation.md §3)",
+    "reader": "lezor (word_formation.md §1)",
+    "speaker": "parlor (word_formation.md §1)",
+    "investor": "investor (word_formation.md §1)",
+    "driver": "konduzor (word_formation.md §1)",
+    "visitor": "visitor (word_formation.md §1)",
+    "actor": "aktor (word_formation.md §1)",
+    "voter": "votor (word_formation.md §1)",
+    "researcher": "reserchor (word_formation.md §1)",
+    "employment": "emploj (word_formation.md §3)",
+    "loan": "lend (word_formation.md §3)",
+    "impossible": "non-posibel (word_formation.md §2)",
+    "adviser": "rador (word_formation.md §1)",
+    "employer": "emplojor (word_formation.md §1)",
+    "producer": "produzor (word_formation.md §1)",
+    "manufacturer": "produzor (word_formation.md §1)",
+    "supplier": "livror (word_formation.md §1)",
+    "winner": "winor (word_formation.md §1)",
+    "creation": "kreazion (word_formation.md §5)",
+    "complaint": "klag (word_formation.md §3)",
+    "unable": "non-kapabel (word_formation.md §2)",
+    "retire": "go in penzion (word_formation.md §5)",
     "so": "so (§6)",
     "better": "plus bon (§6)",
     "best": "de plus bon (§6)",
@@ -48,7 +81,8 @@ def adverb_base(word, tables):
     """Return the adjective of an -ly adverb if it is in an adjectives table."""
     if not word.endswith("ly"):
         return None
-    for base in (word[:-2], word[:-1] + "e", word[:-3] + "y"):
+    # clearly, possibly, happily, truly, fully, basically
+    for base in (word[:-2], word[:-1] + "e", word[:-3] + "y", word[:-2] + "e", word[:-1], word[:-4]):
         if base in tables and "adjectives" in tables[base][1]:
             return base
     return None

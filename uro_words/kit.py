@@ -79,7 +79,8 @@ def is_known(word, words):
             return True
     for ending in ("or", "ado"):
         base = word[:-len(ending)]
-        if word.endswith(ending) and (base in words or base + "er" in words):
+        # The verb ending goes first: `vider` makes `vidado`, not `viderado`.
+        if word.endswith(ending) and (base + "er" in words or base in words and not base.endswith("er")):
             return True
     return any(word[:i] in words and word[i:] in words and syllables(word[:i]) == syllables(word[i:]) == 1
                for i in range(3, len(word) - 2))

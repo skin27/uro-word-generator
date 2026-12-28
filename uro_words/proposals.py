@@ -140,7 +140,9 @@ class Taken:
         problems = [f"has {message}" for part in parts for message in check_form(part, self.forms)]
         if len(parts) > 1:
             known = self.forms.keys() | self.reserved
-            return problems + [f"uses `{part}`, which is not a Uro word yet" for part in parts if part not in known]
+            # A part can be a plural, as in `som temps`.
+            return problems + [f"uses `{part}`, which is not a Uro word yet" for part in parts
+                               if part not in known and part.removesuffix("s") not in known]
         if form in self.forms:
             english, rel = sorted(self.forms[form])[0]
             problems.append(f'already means "{english}" ({rel})')
