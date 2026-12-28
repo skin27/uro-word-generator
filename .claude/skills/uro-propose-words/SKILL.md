@@ -62,6 +62,25 @@ What the reviewer has tended to choose so far:
 - Make one of the three forms Slavic wherever a usable Slavic root exists.
 - Prefer easy clusters: `skoda` was chosen over `shkoda`, `pseniza` over `psheniza`.
 
+- For technology, tools and office words, propose the international or English form first (`printer`, `pasword`). Keep Slavic proposals for food, nature and the body (`kapusta`, `komar`).
+- Prefer the spelling people know over the exact sound: `gin`, `budget`.
+
+### Changing an existing word
+
+When the user asks to change words that are in the tables, or a rule changed, write an entry with the current form in `old` and without `langs`:
+
+```json
+{"en": "receipt", "file": "basic/work.md", "old": "kvitanz",
+ "m": "kuitanz", "a1": "bon", "a2": "kvitanz",
+ "why": ["qu is always ku", "Dutch bon, German Bon", "the current form"]}
+```
+
+- `en` and `file` name the row. The change also reaches every other row and compound with that form.
+- One of the three forms is the current one, so that the person can keep it.
+- `why` names the rule that the current form breaks. Leave out a word when `plans/review_*.md` shows that the user chose the form on purpose, unless they ask for it.
+
+After `apply`, change the texts and rule pages it names, then run `python -m uro_words kit --check`.
+
 ## 4. Check
 
 ```

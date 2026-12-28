@@ -1,14 +1,14 @@
-"""Add the reviewed words of a round to the vocabulary tables and the review log."""
+"""Put the reviewed words of a round into the vocabulary tables and the review log."""
 
 import json
 
 from . import coverage, kit, lint
 from .proposals import Taken, check_words, choices_file, load_round
-from .vocabulary import insert_row
+from .vocabulary import form_pattern, insert_row, replace_form, vocabulary_files
 
 LOG_INTRO = """# Uro {name} review
 
-A word-by-word review of the new words of round {name}, made with [uro-word-generator](https://github.com/skin27/uro-word-generator). For each word, the proposed `Uro (M)` form is either kept or replaced.
+A word-by-word review of round {name}, made with [uro-word-generator](https://github.com/skin27/uro-word-generator). For each new word, the proposed `Uro (M)` form is either kept or replaced. For a word that was in the tables already, *kept* and *changed* are about the form it had.
 
 | Batch | English | Uro (M) | Decision |
 |------:|---------|---------|----------|
@@ -19,11 +19,20 @@ def _write_log(folders, name, batches):
     rel = f"plans/review_{name}.md"
     text = folders.read(rel).rstrip("\n") + "\n" if folders.find(rel).exists() else LOG_INTRO.format(name=name)
     for batch in batches:
-        for word in batch.choices["words"]:
-            decision = "kept" if word["chosen"] == word["m"] else f"changed (was {word['m']})"
+        for entry, word in zip(batch.words, batch.choices["words"]):
+            before = entry.get("old", word["m"])
+            decision = "kept" if word["chosen"] == before else f"changed (was {before})"
             text += f"| {batch.n} | {word['en']} | {word['chosen']} | {decision} |\n"
     folders.write(rel, text)
     return rel
+
+
+def _still_used(folders, old):
+    """Return the texts and rule pages that use a form outside the vocabulary tables."""
+    pattern = form_pattern(old, "(?:e?s)?")
+    pages = ["README.md"] + [rel for folder in ("grammar", "learn", "texts") for rel in folders.markdown(folder)]
+    return [rel for rel in pages if rel not in ("grammar/changelog.md", "learn/words.md")
+            and folders.find(rel).exists() and pattern.search(folders.read(rel))]
 
 
 def run(folders, name, allow=()):
@@ -45,7 +54,15 @@ def run(folders, name, allow=()):
         return False
 
     texts = {}
-    for entry, (form,) in words:
+    new = [(entry, form) for entry, (form,) in words if "old" not in entry]
+    changes = [(entry["old"], form) for entry, (form,) in words if form != entry.get("old", form)]
+    for old, form in changes:
+        for rel in vocabulary_files(folders):
+            before = texts.get(rel) or folders.read(rel)
+            after = replace_form(before, old, form)
+            if after != before:
+                texts[rel] = after
+    for entry, form in new:
         rel = entry["file"]
         texts[rel] = insert_row(texts.get(rel) or folders.read(rel), entry["en"], form, entry["langs"])
     for rel, text in texts.items():
@@ -55,8 +72,15 @@ def run(folders, name, allow=()):
         batch.choices["applied"] = True
         folders.write(choices_file(name, batch.n), json.dumps(batch.choices, ensure_ascii=False, indent=1) + "\n")
 
-    changed = sum(choice["chosen"] != choice["m"] for b in ready for choice in b.choices["words"])
-    print(f"{len(words)} words added to {', '.join(sorted(texts))}: {len(words) - changed} kept, {changed} changed")
-    print(f"Logged in {log}. Changed files are in {folders.out}\n")
+    kept = sum(form == entry["m"] for entry, form in new)
+    print(f"{len(new)} words added: {kept} kept, {len(new) - kept} changed")
+    if len(new) < len(words):
+        print(f"{len(changes)} words changed that were in the tables, {len(words) - len(new) - len(changes)} left as they were")
+    print(f"Logged in {log}. Changed files are in {folders.out}: {', '.join(sorted(texts)) or 'no tables'}")
+    for old, form in changes:
+        pages = _still_used(folders, old)
+        if pages:
+            print(f"`{old}` is still in {', '.join(pages)}; change it to `{form}`")
+    print()
     results = [lint.run(folders), coverage.run(folders), kit.run(folders)]
     return all(results)

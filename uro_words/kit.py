@@ -4,15 +4,15 @@ The word list learn/words.md follows wordlists/top1000_ranked.txt (the EF top
 1000, most frequent first). The check reports every word in learn/texts.md, in
 the example sentences of learn/grammar.md and in the Uro section of each file
 in texts/ that is not in a vocabulary table. Plurals (-s, -es), adverbs (-li),
-past forms (-ed) and agent nouns (-or) count as known when their base word is
-in a table. Names are listed in NAMES.
+past forms (-ed), participles (-ado) and agent nouns (-or) count as known when
+their base word is in a table, and so does a compound of two short words. Names are listed in NAMES.
 """
 
 import re
 
 from .config import WORDLISTS
 from .coverage import GRAMMAR, SKIPPED, adverb_base, read_list
-from .vocabulary import english_rows, head_words, is_separator, split_row, table_words
+from .vocabulary import english_rows, head_words, is_separator, split_row, syllables, table_words
 
 NAMES = {"anna", "polska", "berlin", "warszawa", "uro", "europa"}
 
@@ -77,7 +77,12 @@ def is_known(word, words):
     for ending in ("es", "s", "li", "ed", "d"):
         if word.endswith(ending) and word[:-len(ending)] in words:
             return True
-    return word.endswith("or") and (word[:-2] in words or word[:-2] + "er" in words)
+    for ending in ("or", "ado"):
+        base = word[:-len(ending)]
+        if word.endswith(ending) and (base in words or base + "er" in words):
+            return True
+    return any(word[:i] in words and word[i:] in words and syllables(word[:i]) == syllables(word[i:]) == 1
+               for i in range(3, len(word) - 2))
 
 
 def uro_in_texts(folders):

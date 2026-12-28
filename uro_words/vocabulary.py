@@ -80,6 +80,36 @@ def table_forms(folders):
     return forms
 
 
+def full_rows(folders):
+    """Return {(file, english cell in lower case): {column: text}} for all rows."""
+    return {(rel, cells[0].lower()): dict(zip(header, cells)) for rel, header, cells in rows(folders)}
+
+
+def form_pattern(form, endings=""):
+    """Return a pattern for a Uro form as a whole word, also as part of a phrase."""
+    return re.compile(rf"(?<![A-Za-z]){re.escape(form)}{endings}(?![A-Za-z])")
+
+
+def replace_form(text, old, new):
+    """Return the text with a form replaced in the `Uro (M)` column of every table."""
+    pattern, lines, column = form_pattern(old), text.split("\n"), None
+    in_table = False
+    for i, line in enumerate(lines):
+        if not line.startswith("|"):
+            in_table = False
+            continue
+        if not in_table:
+            in_table, header = True, split_row(line)
+            column = header.index("Uro (M)") + 1 if "Uro (M)" in header else None
+        elif column is not None and not is_separator(line):
+            raw = line.split("|")
+            if pattern.search(raw[column]):
+                cell = pattern.sub(new, raw[column].strip())
+                raw[column] = " " + cell.ljust(len(raw[column]) - 2) + " "
+                lines[i] = "|".join(raw)
+    return "\n".join(lines)
+
+
 def reserved_words(folders):
     """Return the function words that grammar.md keeps for itself."""
     section = re.search(r"^## \d+\. Reserved Function Words\n(.*?)(?=^## |\Z)",
@@ -88,6 +118,11 @@ def reserved_words(folders):
         raise ValueError("grammar/grammar.md has no 'Reserved Function Words' section")
     table = [line for line in section.group(1).splitlines() if line.startswith("|")]
     return set(re.findall(r"`([a-z]+)`", "\n".join(table)))
+
+
+def syllables(form):
+    """Count the syllables: a diphthong (pronunciation.md) is one vowel."""
+    return len(re.findall(r"ai|au|ei|eu|[aeiou]", form))
 
 
 def _full_table(lines):

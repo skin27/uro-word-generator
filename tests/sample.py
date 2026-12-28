@@ -33,6 +33,11 @@ def entry(en="lamp", m="lampa", a1="svet", a2="lus", file="basic/home.md"):
             "langs": {name: f"{en}-{name}" for name in LANGUAGES}}
 
 
+def change(en, old, m, a1, file="basic/home.md"):
+    """A change of an existing word; the current form is the second alternative."""
+    return {"en": en, "file": file, "old": old, "m": m, "a1": a1, "a2": old, "why": ["one", "two", "three"]}
+
+
 class SampleCase(unittest.TestCase):
     """Gives each test its own language folder, with Windows line endings in basic/home.md."""
 

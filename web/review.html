@@ -57,6 +57,7 @@ td.why div+div{margin-top:3px}
 .opt[aria-pressed="true"] .tick{background:var(--accent);border-color:var(--accent)}
 .opt[aria-pressed="true"] .tick::after{content:"";width:6px;height:3px;border:solid var(--accent-ink);border-width:0 0 2px 2px;transform:rotate(-45deg) translate(1px,-1px)}
 .opt .m{margin-left:auto;font:600 10px var(--f-body);color:var(--gold);background:var(--gold-soft);border-radius:4px;padding:1px 5px}
+.opt .m.now{color:var(--muted);background:var(--line)}
 .own{display:flex;flex-direction:column;gap:4px;min-width:120px}
 .own input{font:500 14px var(--f-mono);color:var(--ink);background:var(--bg);border:1.5px dashed var(--line);border-radius:7px;padding:7px 10px;width:100%}
 .own .warn{font-size:12px;color:var(--danger)}
@@ -167,13 +168,14 @@ function renderTable(){
   const tb=el("tbody");
   ws.forEach((w,i)=>{
     const tr=el("tr");tr.id="row"+i;
-    const en=el("td","en",w.en);en.appendChild(el("small",null,w.m));tr.appendChild(en);
+    const en=el("td","en",w.en);en.appendChild(el("small",null,w.old?"now: "+w.old:w.m));tr.appendChild(en);
     [w.m,w.a1,w.a2].forEach((o,k)=>{
       const td=el("td"), b=el("button","opt");b.type="button";b.disabled=locked();
       b.appendChild(el("span","tick"));b.appendChild(el("span",null,o));
-      if(k===0)b.appendChild(el("span","m","M"));
+      if(o===w.old)b.appendChild(el("span","m now","now"));
+      else if(k===0)b.appendChild(el("span","m",w.old?"new":"M"));
       b.setAttribute("aria-pressed",sel[i]===k?"true":"false");
-      b.setAttribute("aria-label",w.en+": "+o+(k===0?" (proposed)":""));
+      b.setAttribute("aria-label",w.en+": "+o+(o===w.old?" (current form)":k===0?" (proposed)":""));
       b.onclick=()=>{sel[i]=k;refreshRow(i)};
       td.appendChild(b);tr.appendChild(td);
     });
@@ -197,7 +199,7 @@ function renderTable(){
 async function checkOwn(i){
   const n=cur, form=own[i].trim(), show=t=>{if(n===cur&&form===own[i].trim())$("warn"+i).textContent=t};
   if(!form){show("");return}
-  try{const r=await api("POST","/api/check",{form});show(r.problems.join("; "))}catch(e){show(e.message)}
+  try{const r=await api("POST","/api/check",{form,old:batches[n][i].old});show(r.problems.join("; "))}catch(e){show(e.message)}
 }
 
 function refreshRow(i){
