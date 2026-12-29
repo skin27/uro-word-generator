@@ -1,0 +1,238 @@
+# The 120 words of Toki Pona, from Sonja Lang's Toki Pona: The Language of Good (2014), each as a comment,
+# followed by one main English meaning. Toki Pona words are broader than that. Meanings checked with https://linku.la, 2026-12-29.
+# One word per line; lines starting with # are ignored.
+# a
+oh
+# akesi
+reptile
+# ala
+not
+# alasa
+hunt
+# ale
+all
+# anpa
+low
+# ante
+different
+# anu
+or
+# awen
+stay
+# e: no English word (particle, animal sound or name of the book)
+# en
+and
+# esun
+market
+# ijo
+thing
+# ike
+bad
+# ilo
+tool
+# insa
+inside
+# jaki
+dirty
+# jan
+person
+# jelo
+yellow
+# jo
+have
+# kala
+fish
+# kalama
+sound
+# kama
+come
+# kasi
+plant
+# ken
+can
+# kepeken
+with
+# kili
+fruit
+# kiwen
+stone
+# ko
+dough
+# kon
+air
+# kule
+color
+# kulupu
+group
+# kute
+hear
+# la
+if
+# lape
+sleep
+# laso
+blue
+# lawa
+head
+# len
+cloth
+# lete
+cold
+# li: no English word (particle, animal sound or name of the book)
+# lili
+small
+# linja
+rope
+# lipu
+book
+# loje
+red
+# lon
+in
+# luka
+hand
+# lukin
+see
+# lupa
+hole
+# ma
+land
+# mama
+parent
+# mani
+money
+# meli
+woman
+# mi
+I
+# mije
+man
+# moku
+eat
+# moli
+dead
+# monsi
+back
+# mu: no English word (particle, animal sound or name of the book)
+# mun
+moon
+# musi
+play
+# mute
+many
+# nanpa
+number
+# nasa
+strange
+# nasin
+way
+# nena
+hill
+# ni
+this
+# nimi
+name
+# noka
+foot
+# o: no English word (particle, animal sound or name of the book)
+# olin
+love
+# ona
+they
+# open
+open
+# pakala
+break
+# pali
+do
+# palisa
+stick
+# pan
+bread
+# pana
+give
+# pi
+of
+# pilin
+heart
+# pimeja
+black
+# pini
+end
+# pipi
+insect
+# poka
+side
+# poki
+box
+# pona
+good
+# pu: no English word (particle, animal sound or name of the book)
+# sama
+same
+# seli
+fire
+# selo
+skin
+# seme
+what
+# sewi
+above
+# sijelo
+body
+# sike
+circle
+# sin
+new
+# sina
+you
+# sinpin
+face
+# sitelen
+picture
+# sona
+know
+# soweli
+animal
+# suli
+big
+# suno
+sun
+# supa
+table
+# suwi
+sweet
+# tan
+from
+# taso
+only
+# tawa
+to
+# telo
+water
+# tenpo
+time
+# toki
+speak
+# tomo
+house
+# tu
+two
+# unpa
+sex
+# uta
+mouth
+# utala
+battle
+# walo
+white
+# wan
+one
+# waso
+bird
+# wawa
+strong
+# weka
+away
+# wile
+want

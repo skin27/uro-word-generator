@@ -294,6 +294,15 @@ class ToolsTest(SampleCase):
         self.assertFalse(ok)
         self.assertIn("viderado", output)
 
+    def test_kit_knows_nouns_that_word_formation_makes(self):
+        words = {"flor", "pot", "renter", "vider"}
+        for word in ("rent", "rents", "florpot", "florpots"):
+            with self.subTest(word):
+                self.assertTrue(kit.is_known(word, words))
+        for word in ("vided", "vidli", "florpotli", "potrenter"):
+            with self.subTest(word):
+                self.assertFalse(kit.is_known(word, words))
+
     def test_only_the_coin_keeps_a_c(self):
         self.assertEqual(lint.check_form("cent"), [])
         self.assertTrue(lint.check_form("center"))

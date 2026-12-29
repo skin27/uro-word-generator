@@ -71,7 +71,9 @@ With a separate result folder, the language folder is never changed. Changed fil
 |---------|--------------|
 | `python -m uro_words lint` | Checks all Uro words against the spelling rules |
 | `python -m uro_words coverage` | Shows how many of the 1000 most common English words have a Uro word |
-| `python -m uro_words coverage wordlists/ngsl2000.txt` | The same for the 2000 words of the New General Service List |
+| `python -m uro_words coverage wordlists/ngsl2000.txt` | The same for the 2000 words of the New General Service List; `ngsl2800.txt` is the full list |
+| `python -m uro_words coverage wordlists/basic850.txt` | The same for the 850 words of Basic English |
+| `python -m uro_words coverage wordlists/tokipona120.txt` | The same for the main meanings of the 120 words of Toki Pona |
 | `python -m uro_words coverage wordlists/swadesh207.txt` | The same for the Swadesh list, or any file with one word per line; `--missing` lists the missing words |
 | `python -m uro_words kit` | Rebuilds `learn/words.md` and checks that the learning texts only use known words; `--check` writes nothing |
 
@@ -83,4 +85,4 @@ The code is in `uro_words/`, the review page in `web/review.html`, and the instr
 python -m unittest
 ```
 
-The code is licensed under [Apache 2.0](LICENSE). The sources of the word lists are named at the top of each file in `wordlists/`. `wordlists/ngsl2000.txt`, the New General Service List by Browne, Culligan and Phillips, is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+The code is licensed under [Apache 2.0](LICENSE). The sources of the word lists are named at the top of each file in `wordlists/`. `wordlists/ngsl2000.txt` and `wordlists/ngsl2800.txt`, the New General Service List by Browne, Culligan and Phillips, and `wordlists/basic850.txt`, from Wiktionary, are licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
