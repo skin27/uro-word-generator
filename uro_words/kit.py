@@ -5,7 +5,8 @@ The word list learn/words.md follows wordlists/top1000_ranked.txt (the EF top
 the example sentences of learn/grammar.md and in the Uro section of each file
 in texts/ that is not in a vocabulary table. Plurals (-s, -es), adverbs (-li),
 past forms (-ed), participles (-ado) and agent nouns (-or) count as known when
-their base word is in a table, and so does a compound of two short words. Names are listed in NAMES.
+their base word is in a table. So do a noun made from a verb root (`rent` from
+`renter`) and a compound of two short words. Names are listed in NAMES.
 """
 
 import re
@@ -14,7 +15,9 @@ from .config import WORDLISTS
 from .coverage import GRAMMAR, SKIPPED, adverb_base, read_list
 from .vocabulary import english_rows, head_words, is_separator, split_row, syllables, table_words
 
-NAMES = {"anna", "polska", "berlin", "warszawa", "uro", "europa"}
+NAMES = {"anna", "polska", "berlin", "warszawa", "uro", "europa",
+         "gdansk", "henrik", "ilse", "irena", "jakob", "kowalska", "lena", "marta", "mila", "moreau", "nadia", "novak",
+         "sofia", "tomas"}
 
 # English words whose first table match is a different word: the month May, not the verb.
 OVERRIDE = {"may": "kan"}
@@ -72,9 +75,10 @@ def known_words(folders):
 
 
 def is_known(word, words):
-    if word in words:
+    singulars = [word] + [word[:-len(ending)] for ending in ("es", "s") if word.endswith(ending)]
+    if any(noun in words or noun + "er" in words for noun in singulars):
         return True
-    for ending in ("es", "s", "li", "ed", "d"):
+    for ending in ("li", "ed", "d"):
         if word.endswith(ending) and word[:-len(ending)] in words:
             return True
     for ending in ("or", "ado"):
@@ -82,8 +86,8 @@ def is_known(word, words):
         # The verb ending goes first: `vider` makes `vidado`, not `viderado`.
         if word.endswith(ending) and (base + "er" in words or base in words and not base.endswith("er")):
             return True
-    return any(word[:i] in words and word[i:] in words and syllables(word[:i]) == syllables(word[i:]) == 1
-               for i in range(3, len(word) - 2))
+    return any(noun[:i] in words and noun[i:] in words and syllables(noun[:i]) == syllables(noun[i:]) == 1
+               for noun in singulars for i in range(3, len(noun) - 2))
 
 
 def uro_in_texts(folders):
